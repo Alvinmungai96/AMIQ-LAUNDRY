@@ -5,11 +5,8 @@ const { authMiddleware, adminOnly } = require("../middleware/auth");
 
 const router = express.Router();
 
-// All routes here require a valid JWT
 router.use(authMiddleware);
 
-// ─── GET /api/users/me ─────────────────────────────────────────────────────────
-// Returns the logged-in user's profile data
 router.get("/me", async (req, res) => {
   try {
     const [rows] = await pool.execute(
@@ -26,8 +23,6 @@ router.get("/me", async (req, res) => {
   }
 });
 
-// ─── PATCH /api/users/me ───────────────────────────────────────────────────────
-// Updates the logged-in user's profile (full_name, phone, address)
 router.patch("/me", async (req, res) => {
   const { full_name, phone, address } = req.body;
 
@@ -52,8 +47,6 @@ router.patch("/me", async (req, res) => {
   }
 });
 
-// ─── PATCH /api/users/me/password ─────────────────────────────────────────────
-// Changes the logged-in user's password
 router.patch("/me/password", async (req, res) => {
   const { current_password, new_password } = req.body;
 
@@ -85,8 +78,6 @@ router.patch("/me/password", async (req, res) => {
   }
 });
 
-// ─── GET /api/users (Admin only) ──────────────────────────────────────────────
-// Returns all users — admin dashboard
 router.get("/", adminOnly, async (req, res) => {
   try {
     const [rows] = await pool.execute(

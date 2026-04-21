@@ -1,7 +1,7 @@
 // src/api.js
 // All backend calls live here. Import what you need in any component.
 
-const BASE = "http://localhost:5000/api";
+const BASE = "http://localhost:5050/api";
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
 function getToken() {

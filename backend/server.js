@@ -7,7 +7,8 @@ const userRoutes   = require("./routes/users");
 const orderRoutes  = require("./routes/orders");
 
 const app  = express();
-const PORT = process.env.PORT || 5000;
+// Default 5050: macOS AirPlay Receiver often binds port 5000 (ControlCenter).
+const PORT = process.env.PORT || 5050;
 
 // ─── MIDDLEWARE ────────────────────────────────────────────────────────────────
 app.use(cors({
@@ -32,6 +33,16 @@ app.use((req, res) => {
 });
 
 // ─── START ────────────────────────────────────────────────────────────────────
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Amiq Laundry API running on http://localhost:${PORT}`);
+});
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(
+      `Port ${PORT} is already in use. Set PORT in backend/.env (e.g. 5050) or stop the other process. On macOS, System Settings → General → AirDrop & Handoff → AirPlay Receiver can use port 5000.`
+    );
+  } else {
+    console.error(err);
+  }
+  process.exit(1);
 });

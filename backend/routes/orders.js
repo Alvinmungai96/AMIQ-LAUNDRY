@@ -6,9 +6,6 @@ const router = express.Router();
 
 router.use(authMiddleware);
 
-// ─── GET /api/orders ───────────────────────────────────────────────────────────
-// Customer: returns their own orders
-// Admin:    returns all orders
 router.get("/", async (req, res) => {
   try {
     let rows;
@@ -32,8 +29,6 @@ router.get("/", async (req, res) => {
   }
 });
 
-// ─── POST /api/orders ─────────────────────────────────────────────────────────
-// Customer places a new order
 router.post("/", async (req, res) => {
   const { service, items, pickup_date, pickup_time, address, instructions, price } = req.body;
 
@@ -54,7 +49,7 @@ router.post("/", async (req, res) => {
         pickup_time || null,
         address     || null,
         instructions|| null,
-        price       || 0,
+        price != null ? price : 0,
       ]
     );
 
@@ -66,8 +61,6 @@ router.post("/", async (req, res) => {
   }
 });
 
-// ─── GET /api/orders/:id ──────────────────────────────────────────────────────
-// Returns a single order (customer can only see their own)
 router.get("/:id", async (req, res) => {
   try {
     const [rows] = await pool.execute("SELECT * FROM orders WHERE id = ?", [req.params.id]);
@@ -84,8 +77,6 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// ─── PATCH /api/orders/:id/status (Admin only) ────────────────────────────────
-// Admin updates an order's status
 router.patch("/:id/status", adminOnly, async (req, res) => {
   const { status } = req.body;
   const validStatuses = ["Pending","Picked Up","Washing","Drying","Ready","Delivered","Cancelled"];

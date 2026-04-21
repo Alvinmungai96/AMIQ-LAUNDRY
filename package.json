@@ -7,7 +7,10 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:api": "npm run dev --prefix backend",
+    "start:api": "npm start --prefix backend",
+    "setup:db": "npm run setup --prefix backend"
   },
   "dependencies": {
     "lucide-react": "^0.575.0",

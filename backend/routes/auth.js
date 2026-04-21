@@ -1,29 +1,26 @@
-const express  = require("express");
-const bcrypt   = require("bcryptjs");
-const jwt      = require("jsonwebtoken");
-const pool     = require("../db");
+const express = require("express");
+const bcrypt  = require("bcryptjs");
+const jwt     = require("jsonwebtoken");
+const pool    = require("../db");
 
 const router = express.Router();
 
 // ─── POST /api/auth/signup ─────────────────────────────────────────────────────
-// Body: { full_name, email, password, role }
-// Creates a new user, returns JWT + user data
+// Body: { full_name, email, password, role? } — role defaults to customer
 router.post("/signup", async (req, res) => {
-  const { full_name, email, password, role } = req.body;
+  const { full_name, email, password } = req.body;
+  const role = ["customer", "admin"].includes(req.body.role)
+    ? req.body.role
+    : "customer";
 
-  // Basic validation
   if (!full_name || !email || !password) {
     return res.status(400).json({ error: "full_name, email and password are required." });
-  }
-  if (!["customer", "admin"].includes(role)) {
-    return res.status(400).json({ error: "role must be 'customer' or 'admin'." });
   }
   if (password.length < 8) {
     return res.status(400).json({ error: "Password must be at least 8 characters." });
   }
 
   try {
-    // Check if email already registered
     const [existing] = await pool.execute(
       "SELECT id FROM users WHERE email = ?",
       [email.toLowerCase()]
@@ -32,10 +29,8 @@ router.post("/signup", async (req, res) => {
       return res.status(409).json({ error: "An account with this email already exists." });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // Insert user
     const [result] = await pool.execute(
       "INSERT INTO users (full_name, email, password, role) VALUES (?, ?, ?, ?)",
       [full_name.trim(), email.toLowerCase().trim(), hashedPassword, role]
@@ -43,11 +38,10 @@ router.post("/signup", async (req, res) => {
 
     const userId = result.insertId;
 
-    // Sign JWT
     const token = jwt.sign(
       { id: userId, email: email.toLowerCase(), role },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
     );
 
     return res.status(201).json({
@@ -69,8 +63,6 @@ router.post("/signup", async (req, res) => {
 });
 
 // ─── POST /api/auth/login ──────────────────────────────────────────────────────
-// Body: { email, password }
-// Returns JWT + user data on success
 router.post("/login", async (req, res) => {
   const { email, password } = req.body;
 
@@ -79,7 +71,6 @@ router.post("/login", async (req, res) => {
   }
 
   try {
-    // Find user by email
     const [rows] = await pool.execute(
       "SELECT id, full_name, email, password, role, phone, address FROM users WHERE email = ?",
       [email.toLowerCase().trim()]
@@ -91,17 +82,15 @@ router.post("/login", async (req, res) => {
 
     const user = rows[0];
 
-    // Compare password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ error: "Incorrect password." });
     }
 
-    // Sign JWT
     const token = jwt.sign(
       { id: user.id, email: user.email, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
     );
 
     return res.json({
