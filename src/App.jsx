@@ -131,6 +131,28 @@ function LoginForm({ onSwitch, onLogin }) {
   const [serverErr, setServerErr] = useState("");
   const [showPw, setShowPw]       = useState(false);
   const [loading, setLoading]     = useState(false);
+  const [showForgot, setShowForgot]     = useState(false);
+const [forgotEmail, setForgotEmail]   = useState("");
+const [forgotMsg, setForgotMsg]       = useState("");
+const [forgotLoading, setForgotLoading] = useState(false);
+
+const sendReset = async () => {
+  if (!forgotEmail) return;
+  setForgotLoading(true);
+  try {
+    const res = await fetch("http://localhost:5050/api/reset/request", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: forgotEmail }),
+    });
+    const data = await res.json();
+    setForgotMsg(data.message);
+  } catch(err) {
+    setForgotMsg("Failed to send. Please try again.");
+  } finally {
+    setForgotLoading(false);
+  }
+};
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   const validate = () => {
@@ -173,9 +195,37 @@ function LoginForm({ onSwitch, onLogin }) {
       <InputField icon={Mail} label="Email Address" type="email" value={form.email} onChange={handle("email")} error={errors.email} placeholder="you@example.com" />
       <InputField icon={Lock} label="Password" type={showPw ? "text" : "password"} value={form.password} onChange={handle("password")} error={errors.password} placeholder="••••••••"
         rightEl={<button style={S.iconBtn} type="button" onClick={() => setShowPw(!showPw)}>{showPw ? <EyeOff size={16} /> : <Eye size={16} />}</button>} />
-      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 24 }}>
-        <button style={S.ghostBtn} type="button">Forgot password?</button>
-      </div>
+     <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:24 }}>
+  <button style={S.ghostBtn} type="button" onClick={() => setShowForgot(true)}>Forgot password?</button>
+</div>
+
+{showForgot && (
+  <div style={{ position:"fixed", top:0, left:0, right:0, bottom:0, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:100 }}>
+    <div style={{ background:"white", borderRadius:16, padding:32, width:"100%", maxWidth:400, margin:"0 16px" }}>
+      <h3 style={{ fontSize:18, fontWeight:700, color:"#111827", marginBottom:8 }}>Reset Password</h3>
+      <p style={{ fontSize:13, color:"#6b7280", marginBottom:20 }}>Enter your email and we'll send you a reset link.</p>
+      {forgotMsg ? (
+        <div style={{ background:"#d1fae5", color:"#065f46", padding:"12px 16px", borderRadius:10, fontSize:13, marginBottom:16 }}>{forgotMsg}</div>
+      ) : (
+        <>
+          <input
+            style={{ border:"1.5px solid #e5e7eb", borderRadius:10, padding:"11px 14px", width:"100%", marginBottom:14, boxSizing:"border-box", fontSize:14, color:"#111827", outline:"none" }}
+            placeholder="you@example.com"
+            value={forgotEmail}
+            onChange={e => setForgotEmail(e.target.value)}
+          />
+          <button onClick={sendReset} disabled={forgotLoading} style={S.submitBtn(forgotLoading)}>
+            {forgotLoading ? <Spinner /> : "Send Reset Link"}
+          </button>
+        </>
+      )}
+      <button onClick={() => { setShowForgot(false); setForgotMsg(""); setForgotEmail(""); }}
+        style={{ width:"100%", marginTop:12, padding:"11px 0", borderRadius:10, border:"1.5px solid #e5e7eb", background:"none", cursor:"pointer", fontSize:14, color:"#374151", fontWeight:600 }}>
+        Cancel
+      </button>
+    </div>
+  </div>
+)}
       <button onClick={submit} disabled={loading} style={S.submitBtn(loading)}>
         {loading ? <Spinner /> : <><span>Sign In</span><ArrowRight size={16} /></>}
       </button>

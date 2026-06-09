@@ -1,10 +1,14 @@
+require("dotenv").config();
 const express = require("express");
 const cors    = require("cors");
-require("dotenv").config();
+
 
 const authRoutes   = require("./routes/auth");
 const userRoutes   = require("./routes/users");
 const orderRoutes  = require("./routes/orders");
+const resetRoutes = require("./routes/reset");
+const receiptRoutes = require("./routes/receipt");
+const mpesaRoutes = require("./routes/mpesa")
 
 const app  = express();
 // Default 5050: macOS AirPlay Receiver often binds port 5000 (ControlCenter).
@@ -21,6 +25,9 @@ app.use(express.json());
 app.use("/api/auth",   authRoutes);
 app.use("/api/users",  userRoutes);
 app.use("/api/orders", orderRoutes);
+app.use("/api/reset", resetRoutes);
+app.use("/api/receipt", receiptRoutes);
+app.use("/api/mpesa", mpesaRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {
