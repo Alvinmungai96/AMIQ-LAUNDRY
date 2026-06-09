@@ -110,3 +110,19 @@ export async function apiUpdateOrderStatus(orderId, status) {
   });
   return handleResponse(res);
 }
+// ─── M-PESA ───────────────────────────────────────────────────────────────────
+export async function apiMpesaPay({ phone, order_id }) {
+  const res = await fetch(`${BASE}/mpesa/stk-push`, {
+    method:  "POST",
+    headers: authHeaders(),
+    body:    JSON.stringify({ phone, order_id }),
+  });
+  return handleResponse(res);
+}
+
+export async function apiCheckPaymentStatus(checkoutRequestId) {
+  const res = await fetch(`${BASE}/mpesa/status/${checkoutRequestId}`, {
+    headers: authHeaders(),
+  });
+  return handleResponse(res);
+}

@@ -1,5 +1,4 @@
 const jwt = require("jsonwebtoken");
-
 // Verifies the JWT in the Authorization header
 // Attaches req.user = { id, email, role } if valid
 function authMiddleware(req, res, next) {
